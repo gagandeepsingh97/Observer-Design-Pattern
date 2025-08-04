@@ -1,0 +1,105 @@
+Public interface StocksObservable {
+
+    public void add(NotificationAlertObserver observer);
+
+    public void remove(NotificationAlertObserver observer);
+
+    public void(notifySubscribers());
+
+    public void setStockCount(int newStockAdded);
+
+    public int getStockCount();
+}
+
+public class IphoneObservableImpl implements StocksObservable {
+
+    public List<NotificationAlertObserver> observerList = new ArrayList<>();
+    public int stockCount = 0;
+
+    @Override
+    public void add(NotificationAlertObserver observer) {
+        observerList.add(observer);
+    }
+
+    @Override
+    public void remove(NotificationAlertObserver observer) {
+        observerList.remove(observer);
+    }
+
+    @Override
+    public void notifySubscribers() {
+        for(NotificationAlertObserver observer : observerList) {
+            observer.update();
+        }
+    }
+
+    public void setStockCount(int newStockAdded) {
+        if(stockCount == 0) {
+            notifySubscribers();
+        }
+        stockCount = stockCount + newStockAdded;
+    }
+
+    public int getStockCount() {
+        return stockCount;
+    }
+}
+
+public interface NotificationAlertObserver {
+
+    public void update();
+}
+
+public class EmailAlertObserverImpl implements NotificationAlertObserver {
+    String emailId;
+    StocksObservable observable; //Used to get info like getStockCount and details about the observable
+
+    public EmailAlertObserverImpl(String emailID, StocksObservable observable) {
+        this.observable = observable;
+        this.emailId = emailId;
+    }
+    
+    @Override
+    public void update() {
+        sendMail(emailId, "product is in stock hurry up!");
+    }
+
+    private void sendMail(String emailId, String msg) {
+        System.out.println("mail sent to: "+ emailId);
+    }
+}
+
+public class MobileAlertObserverImpl implements NotificationAlertObserver {
+    String userName;
+    StocksObservable observable; //Used to get info like getStockCount and details about the observable
+
+    public MobileAlertObserverImpl(String userName, StocksObservable observable) {
+        this.observable = observable;
+        this.userName = userName;
+    }
+    
+    @Override
+    public void update() {
+        sendMsgOnMobile(userName, "product is in stock hurry up!");
+    }
+
+    private void sendMsgOnMobile(String userName, String msg) {
+        System.out.println("message sent to: "+ userName);
+    }
+}
+
+public class Store {
+    public static void main(String args[]) {
+        StocksObservable iphoneStockObservable = new IphoneObservableImpl();
+
+        NotificationAlertObserver observer1 = new EmailAlertObserverImpl("gagan@gmail.com", iphoneStockObservable);
+        NotificationAlertObserver observer2 = new EmailAlertObserverImpl("raman@gmail.com", iphoneStockObservable);
+        NotificationAlertObserver observer3 = new MobileAlertObserverImpl("naman", iphoneStockObservable);
+
+        iphoneStockObservable.add(observer1);
+        iphoneStockObservable.add(observer2);
+        iphoneStockObservable.add(observer3);
+
+        iphoneStockObservable.setStockCount(10);
+    }
+}
